@@ -1,5 +1,22 @@
-from itertools import combinations, permutations, product
+'''
+Puzzle Cube Solver
 
+Courtesy of "GPT Sol Latest" 27 November 2026
+
+My Prompt:
+    "Provide the Python code to solve a polycube packing puzzle. An example
+    would be the "Soma" cube, where a set of polycube shapes must be arranged to 
+    fit inside and completely fill a 3X3X3 volume."
+
+I have added other puzzle designs, but please don't share with an unspecifed
+number of people
+
+David O'Connor
+28 November 2026
+
+'''
+
+from itertools import combinations, permutations, product
 
 def orientations(cells):
     """Return all distinct orientations under proper 3D rotations."""
@@ -111,7 +128,7 @@ def solve_packing(size, pieces):
         for cell in placements[row][2]
     }
 
-
+'''SOMA is the sample provided by GPT Sol'''
 SOMA = {
     "V": [(0, 0, 0), (1, 0, 0), (0, 1, 0)],
     "L": [(0, 0, 0), (1, 0, 0), (2, 0, 0), (0, 1, 0)],
@@ -122,6 +139,14 @@ SOMA = {
     "B": [(0, 0, 0), (1, 0, 0), (1, 1, 0), (1, 1, -1)],
 }
 
+'''
+Following are some additional designs, demonstrating that the code really works.
+
+
+Design and Copyright 石野恵一郎 (ISHINO Keiichiro) (2001).
+https://puzzlewillbeplayed.com/333/Sextet9/
+3x3x3 "9 Solutions"
+'''
 SEXTET9 = {
     "A": [(0, 0, 0), (0, 1, 0), (0, 2, 0), (1, 0, 0), (0, 0, 1) ],
     "B": [(0, 0, 0), (0, 1, 0), (0, 2, 0), (0, 1, 1), (1, 1, 0) ],
@@ -130,6 +155,11 @@ SEXTET9 = {
     "E": [(0, 0, 0), (0, 1, 0), (0, 2, 0), (1, 0, 0), (2, 0, 0), (0, 0, 1) ]
 }
 
+'''
+Design and Copyright Jacques Haubrich
+https://puzzlewillbeplayed.com/444/HaubrichsCube/
+4x4x4 "1 solution"
+'''
 HAUBRICH = {
     "A": [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 2, 0), (0, 3, 0), (0, 0, 1) ],
     "B": [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 2, 0), (0, 3, 0), (0, 1, 1) ],
@@ -148,9 +178,22 @@ HAUBRICH = {
     "K": [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 1, 1) ] 
 }
 
+'''
+Clione-1   Design and Copyright 植松峰幸 (Mineyuki Uyematsu) (2010)
+https://puzzlewillbeplayed.com/333/Clione/1/
+3x3x3 1 solution
+'''
+CLIONE1 = {
+    "A": [ (0, 0, 0), (0, 1, 0), (1, 1, 0), (2, 1, 0), (2, 1, 1), (2, 2, 1) ],
+    "B": [ (0, 1, 0), (0, 1, 1), (0, 2, 1), (1, 1, 0), (2, 1, 0), (2, 0, 0) ],
+    "C": [ (0, 0, 0), (0, 1, 0), (0, 2, 0), (1, 2, 0), (2, 2, 0) ],
+    "D": [ (0, 0, 0), (0, 1, 0), (0, 2, 0), (1, 2, 0), (2, 2, 0) ],
+    "E": [ (0, 2, 0), (1, 2, 0), (1, 1, 0), (1, 0, 0), (2, 0, 0) ]
+}
+
 if __name__ == "__main__":
-    width, height, depth = size = (4, 4, 4)
-    board = solve_packing(size, HAUBRICH)
+    width, height, depth = size = (3, 3, 3)
+    board = solve_packing(size, CLIONE1)
 
     if board is None:
         print("No solution.")
