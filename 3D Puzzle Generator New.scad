@@ -6,11 +6,26 @@ Under Preferences->Advanced, you *got* to set 3D Rendering to "Manifold."  This 
 available from from versions of OpenSCAD downloaded from "Development Snapshots" on the OpenSCAD
 download page. Otherwise rendering time will be unacceptably long.
 */
-
+/*[Puzzle]*/
 which_model = 8; // [1, 2, 3, 4, 5, 6, 7, 8, 9]
 unit_size = 20;
 fillet_radius = 1.1;
 erode_amount = 0.08;
+
+/*[Box]*/
+create_storage_box = true;
+// Thickness of the side walls
+wall_thickness = 3;
+// Thickness of the top and bottom walls
+top_bottom_thickness = 1.2;
+// Lid clearance
+gap = 0.1;
+// Fraction of the overall height for the lid
+lid_fraction = 0.25;
+// Extra room inside box
+interior_clearance = 0.3;
+// Lid overlap relative to unit size
+overlap_factor = 0.75;
 
 /*[Hidden]*/
 $fs = 0.1;
@@ -122,6 +137,7 @@ multi_parts = [
         [ [0, 0, 0], [0, 1, 0], [1, 1, 0], [2, 1, 0] ],
         [ [0, 1, 0], [1, 1, 0], [2, 1, 0], [1, 0, 0] ],
         [ [0, 1, 0], [1, 1, 0], [2, 1, 0], [1, 0, 0] ],
+        
         [ [0, 0, 0], [0, 1, 0], [1, 1, 0], [2, 1, 0], [3, 1, 0], [3, 0, 0] ],
         [ [0, 0, 0], [0, 1, 0], [1, 1, 0], [2, 1, 0], [3, 1, 0], [3, 0, 0] ],
         [ [0, 1, 0], [1, 1, 0], [2, 1, 0], [3, 1, 0], [1, 2, 0], [2, 0, 0] ],
@@ -136,6 +152,7 @@ multi_parts = [
     [
         [ [0, 0, 0], [0, 1, 0], [1, 1, 0], [2, 1, 0], [2, 1, 1], [2, 2, 1] ],
         [ [0, 1, 0], [0, 1, 1], [0, 2, 1], [1, 1, 0], [2, 1, 0], [2, 0, 0] ],
+
         [ [0, 0, 0], [0, 1, 0], [0, 2, 0], [1, 2, 0], [2, 2, 0] ],
         [ [0, 0, 0], [0, 1, 0], [0, 2, 0], [1, 2, 0], [2, 2, 0] ],
         [ [0, 2, 0], [1, 2, 0], [1, 1, 0], [1, 0, 0], [2, 0, 0] ]
@@ -157,22 +174,18 @@ multi_parts = [
         [ [0, 0, 0], [0, 1, 0], [0, 2, 0], [0, 2, 1], [1, 2, 0], [2, 2, 0] ],
         [ [0, 0, 0], [0, 1, 0], [0, 2, 0], [0, 2, 1], [1, 2, 0], [2, 2, 0] ],
         [ [0, 0, 0], [0, 1, 0], [0, 2, 0], [0, 2, 1], [1, 2, 0], [2, 2, 0] ],
+
         [ [0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 1, 1] ],
         [ [0, 1, 0], [0, 1, 1], [1, 1, 0], [1, 0, 0] ],
-        [ [0, 0, 0], [1, 0, 0] ]
-       
+
+        [ [0, 0, 0], [1, 0, 0] ]     
     ]
-
-
-
-
 ];
    
-
 //////////////////////////////////////////////////////////////////////////////////////
-
-    
+  
 parts = multi_parts[which_model];
+N = (len(flatten(parts))/3) ^ (1/3);
 for (part=parts) echo(part);
 parts_per_row = ceil(sqrt(len(parts)));
 max_dim_units = max(flatten(parts)) + 1;
@@ -222,3 +235,62 @@ function flatten(a) =
         else
             x
     ];
+
+if (create_storage_box) {
+    translate([-0.8*N*unit_size, 0, 0]) {
+        box_part(true);
+    }
+    translate([-2.1*N*unit_size, 0, 0]) {
+        box_part(false);
+    }
+}
+
+module box_part(bottom_or_top) {
+    insideX = N*unit_size+interior_clearance;
+    insideY = N*unit_size+interior_clearance;
+    insideZ = N*unit_size+interior_clearance;
+
+    x1 = insideX;
+    y1 = insideY;
+    x2 = insideX + wall_thickness - gap;
+    y2 = insideY + wall_thickness - gap;   
+    x3 = insideX + wall_thickness + gap;
+    y3 = insideY + wall_thickness + gap;            
+    x4 = insideX + 2*wall_thickness;
+    y4 = insideY + 2*wall_thickness;
+
+    z1 = top_bottom_thickness;
+    z2 = z1 + insideZ * (bottom_or_top ? (1-lid_fraction) : lid_fraction);
+    z3 = z2 + overlap_factor * unit_size;
+    z4 = z1 + insideZ;
+    z5 = z3+top_bottom_thickness; 
+
+    linear_extrude(z1) {
+        square([x4, y4], center=true);
+    }
+
+    translate([0, 0, z1]) {
+        linear_extrude(z2-z1) {
+            difference() {
+                square([x4, y4], center=true);
+                square([x1, y1], center=true);
+            }
+        }
+    }
+
+    translate([0, 0, z2]) {
+        linear_extrude(z3-z2) {
+            if (bottom_or_top) {
+                difference() {
+                    square([x2, y2], center=true);
+                    square([x1, y1], center=true);
+                } 
+            } else {
+                difference() {
+                    square([x4, y4], center=true);
+                    square([x3, y3], center=true);
+                }
+            }
+        }
+    }
+}
