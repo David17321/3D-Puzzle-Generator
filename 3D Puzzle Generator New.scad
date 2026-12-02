@@ -17,7 +17,7 @@ create_storage_box = true;
 // Thickness of the side walls
 wall_thickness = 3;
 // Thickness of the top and bottom walls
-top_bottom_thickness = 1.2;
+top_bottom_thickness = 2;
 // Lid clearance
 gap = 0.1;
 // Fraction of the overall height for the lid
@@ -32,6 +32,19 @@ $fs = 0.1;
 epsilon = 0.001;
 
 //////////////////////////////////////////////////////////////////////////////////
+
+names = [
+         "Fit Test", 
+         "Sextet9 3x3x3 cube",
+         "Quintet19 3x3x3 cube", 
+         "Magic Cube 3x3x3", 
+         "Diabolical 3x3x3 cube", 
+         "Clione-1 h5 x diam 3√2 Cylinder",
+         "Haubrich's Cube 4x4x4", 
+         "Hooked Cube 3x3x3", 
+         "Even Packing 4x4x4 cube"
+        ];
+
 
 multi_parts = [
 
@@ -190,6 +203,7 @@ for (part=parts) echo(part);
 parts_per_row = ceil(sqrt(len(parts)));
 max_dim_units = max(flatten(parts)) + 1;
 
+color("cyan")
 fillet(fillet_radius) erode(fillet_radius+erode_amount) 
 for (i = [0:len(parts)-1]) {
     row = floor(i / parts_per_row);
@@ -200,7 +214,6 @@ for (i = [0:len(parts)-1]) {
             unit = part[i];
             translate([(unit_size)*unit[0], (unit_size)*unit[1], (unit_size)*unit[2] ]) {
                 cube(size = unit_size+epsilon);
-
             }
         }
      }
@@ -265,19 +278,24 @@ module box_part(bottom_or_top) {
     z4 = z1 + insideZ;
     z5 = z3+top_bottom_thickness; 
 
+    b = wall_thickness * 0.75;
+
+    color("red")
     linear_extrude(z1) {
-        square([x4, y4], center=true);
+        beveled_square([x4, y4], b, center=true);
     }
 
+    color("yellow")
     translate([0, 0, z1]) {
         linear_extrude(z2-z1) {
             difference() {
-                square([x4, y4], center=true);
+                beveled_square([x4, y4], b, center=true);
                 square([x1, y1], center=true);
             }
         }
     }
 
+    color("green")
     translate([0, 0, z2]) {
         linear_extrude(z3-z2) {
             if (bottom_or_top) {
@@ -287,10 +305,22 @@ module box_part(bottom_or_top) {
                 } 
             } else {
                 difference() {
-                    square([x4, y4], center=true);
+                    beveled_square([x4, y4], b, center=true);
                     square([x3, y3], center=true);
                 }
             }
         }
+    }
+}
+
+module beveled_square(size, bevel, center=true) {
+    offset(r=bevel) offset(delta=-bevel) square(size, center);
+}
+
+// Inside and outside fillets 
+// https://www.reddit.com/r/openscad/comments/ut1n7t/quick_tip_simple_fillet_for_2d_shapes/
+module double_fillet(fillet_radius) {
+    offset(r=fillet_radius) offset(r=-2*fillet_radius) offset(r=fillet_radius) {
+        children();
     }
 }
