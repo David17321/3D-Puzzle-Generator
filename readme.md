@@ -1,0 +1,1 @@
+This repository provides OpenSCAD and Python code for generating and solving polycube-type 3D puzzles.  Nearly all the ideas are from the [Puzzle Will Be Played](www.puzzlewillbeplayed.com) website by Ishino Keiichiro. 
